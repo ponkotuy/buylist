@@ -1,0 +1,6 @@
+.git
+.github
+/buylist
+*.db
+*.db-shm
+*.db-wal

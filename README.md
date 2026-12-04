@@ -50,6 +50,23 @@ go build -o buylist .
 | `-db` | `buylist.db` | SQLite ファイルのパス（ファイルがなければ起動時に作る） |
 | `-secure` | `false` | Cookie に `Secure` 属性を付ける。HTTPS で運用するとき（リバースプロキシの裏で動かすときなど）に指定する |
 
+### Docker で起動する（本番運用）
+```sh
+docker build -t buylist .
+docker run -d -p 8080:8080 -v buylist-data:/data buylist
+# HTTPS で運用するときは末尾に -secure を付ける
+docker run -d -p 8080:8080 -v buylist-data:/data buylist -secure
+```
+master に push されてテストが通ると、GitHub Actions がイメージをビルドして GitHub Container Registry に置きます（タグは `latest` とコミットの SHA）。自分でビルドせずに使う場合は次のようにします。
+```sh
+docker run -d -p 8080:8080 -v buylist-data:/data ghcr.io/ponkotuy/buylist:latest
+```
+
+- イメージは `distroless/static`（シェルなし）にバイナリ1つだけを置いた構成で、nonroot ユーザ（uid 65532）で動きます
+- データは `/data/buylist.db` に保存されます。ボリュームを付けないと、コンテナを作り直したときに消えます
+- ホストのディレクトリをバインドマウントする場合は、uid 65532 が書き込めるようにしてください
+- ビルドに使う Go のバージョンは `Dockerfile` の `FROM golang:...` で指定しています。`mise.toml` を変えたときは一緒に直してください
+
 ### テスト
 ```sh
 go test ./...
