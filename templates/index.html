@@ -33,6 +33,21 @@ li.dragging{opacity:.3}
 #trash{min-height:5em;align-items:center;justify-content:center;background:#eee;border:2px dashed #bbb;font-size:1.1em;color:#777;box-shadow:none}
 .over{border-color:#2b7a4b;background:#eef8f1}
 #trash.over{border-color:#c00;background:#fdd;color:#c00}
+/* ダークモード: OS の設定に合わせて色だけ差し替える */
+:root{color-scheme:light dark}
+@media (prefers-color-scheme:dark){
+body{background:#181818;color:#e4e4e4}
+input{background:#2a2a2a;color:inherit;border-color:#555}
+.logout button{background:#555}
+section{background:#242424;box-shadow:0 1px 4px #0008}
+section.need h2{color:#ff9a5c}
+li{background:#2e2e2e;border-color:#444}
+.need li{background:#3a2a1f;border-color:#6b4a33}
+.h{color:#888}
+#trash{background:#202020;border-color:#555;color:#999}
+.over{background:#1f3328}
+#trash.over{border-color:#e55;background:#3a1f1f;color:#f77}
+}
 </style>
 </head>
 <body>

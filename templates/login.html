@@ -13,6 +13,15 @@ input,button{font-size:1em;padding:10px;border:1px solid #ccc;border-radius:6px}
 button{background:#2b7a4b;color:#fff;border:0;cursor:pointer}
 .err{color:#c00;margin:0}
 a{color:#2b7a4b;text-align:center}
+/* ダークモード: OS の設定に合わせて色だけ差し替える */
+:root{color-scheme:light dark}
+@media (prefers-color-scheme:dark){
+body{background:#181818;color:#e4e4e4}
+form{background:#242424;box-shadow:0 1px 4px #0008}
+input{background:#2a2a2a;color:inherit;border-color:#555}
+.err{color:#f77}
+a{color:#5cc48a}
+}
 </style>
 </head>
 <body>
