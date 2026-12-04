@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>買い物リスト</title>
+<title>Shopping List</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;margin:0;padding:12px 12px 96px;background:#f5f5f5;color:#222}
@@ -20,7 +20,7 @@ section{flex:1;min-width:0;min-height:60vh;background:#fff;border-radius:8px;pad
 section.need h2{color:#c04a00}
 h2{font-size:1em;margin:4px 4px 8px}
 ul{list-style:none;margin:0;padding:0}
-ul:empty::before{content:"ここにドラッグ";color:#aaa;display:block;padding:8px}
+ul:empty::before{content:"Drag items here";color:#aaa;display:block;padding:8px}
 li{display:flex;align-items:center;gap:8px;padding:10px 8px;margin-bottom:6px;background:#fafafa;border:1px solid #ddd;border-radius:6px;user-select:none;-webkit-user-select:none;cursor:grab;overflow-wrap:anywhere}
 .need li{background:#fff4ec;border-color:#f3c9a8}
 .h{touch-action:none;color:#999;padding:4px 6px;margin:-4px 0 -4px -4px;font-size:1.2em;line-height:1}
@@ -33,14 +33,14 @@ li.dragging{opacity:.3}
 </head>
 <body>
 <header>
-<form id="add" method="post" action="/items"><input name="name" placeholder="買うものを追加" maxlength="100" required autocomplete="off"><button>追加</button></form>
-<form class="logout" method="post" action="/logout"><button>ログアウト</button></form>
+<form id="add" method="post" action="/items"><input name="name" placeholder="Add an item" maxlength="100" required autocomplete="off"><button>Add</button></form>
+<form class="logout" method="post" action="/logout"><button>Log out</button></form>
 </header>
 <main>
-<section class="need" data-zone="1"><h2>買う</h2><ul>{{range .Need}}<li data-id="{{.ID}}"><span class="h">≡</span>{{.Name}}</li>{{end}}</ul></section>
-<section data-zone="0"><h2>在庫あり</h2><ul>{{range .NoNeed}}<li data-id="{{.ID}}"><span class="h">≡</span>{{.Name}}</li>{{end}}</ul></section>
+<section class="need" data-zone="1"><h2>To buy</h2><ul>{{range .Need}}<li data-id="{{.ID}}"><span class="h">≡</span>{{.Name}}</li>{{end}}</ul></section>
+<section data-zone="0"><h2>In stock</h2><ul>{{range .NoNeed}}<li data-id="{{.ID}}"><span class="h">≡</span>{{.Name}}</li>{{end}}</ul></section>
 </main>
-<div id="trash" data-zone="trash">🗑 ゴミ箱</div>
+<div id="trash" data-zone="trash">🗑 Trash</div>
 <script>
 // Pointer Events によるドラッグ＆ドロップ。マウスはアイテムのどこからでも、
 // タッチはハンドル（≡）からだけドラッグを開始する（それ以外はスクロールに使う）。

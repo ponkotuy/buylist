@@ -108,7 +108,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	pw := r.PostFormValue("password")
 	id, hash, err := a.db.userByName(name)
 	if err != nil || !checkPassword(hash, pw) {
-		render(w, http.StatusUnauthorized, "login.html", authPage{Name: name, Error: "ユーザ名またはパスワードが違います"})
+		render(w, http.StatusUnauthorized, "login.html", authPage{Name: name, Error: "Incorrect username or password."})
 		return
 	}
 	if err := a.startSession(w, id); err != nil {
@@ -126,10 +126,10 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 	}
 	switch {
 	case name == "" || utf8.RuneCountInString(name) > maxNameLen:
-		fail("ユーザ名は1〜64文字で入力してください")
+		fail("Username must be 1-64 characters.")
 		return
 	case len(pw) < minPasswordLen || len(pw) > maxPasswordLen:
-		fail("パスワードは8〜72バイトで入力してください")
+		fail("Password must be 8-72 bytes.")
 		return
 	}
 	hash, err := hashPassword(pw)
@@ -140,7 +140,7 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 	id, err := a.db.createUser(name, hash)
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
-			fail("そのユーザ名は既に使われています")
+			fail("That username is already taken.")
 			return
 		}
 		serverError(w, err)
