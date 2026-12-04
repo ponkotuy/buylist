@@ -1,0 +1,21 @@
+services:
+  buylist:
+    image: ghcr.io/ponkotuy/buylist:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - data:/data
+    # HTTPS のリバースプロキシの裏で動かすときは、Cookie に Secure を付ける
+    # command: ["-secure"]
+    # 書き込みは /data（SQLite）と /tmp だけにして、権限も最小にする
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data:

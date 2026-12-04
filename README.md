@@ -51,15 +51,21 @@ go build -o buylist .
 | `-secure` | `false` | Cookie に `Secure` 属性を付ける。HTTPS で運用するとき（リバースプロキシの裏で動かすときなど）に指定する |
 
 ### Docker で起動する（本番運用）
+master に push されてテストが通ると、GitHub Actions がイメージをビルドして GitHub Container Registry に置きます（タグは `latest` とコミットの SHA）。
+
+本番では `docker-compose.yml` を置いたディレクトリで、次のように起動します。
+```sh
+docker compose pull
+docker compose up -d
+```
+- 新しいイメージに更新するときも、同じ2つのコマンドを実行します
+- HTTPS のリバースプロキシの裏で動かすときは、`docker-compose.yml` の `command: ["-secure"]` のコメントを外してください
+- コンテナはルートファイルシステムを読み取り専用にし、capability をすべて外して動かします
+
+自分でビルドして動かす場合は次のようにします。
 ```sh
 docker build -t buylist .
 docker run -d -p 8080:8080 -v buylist-data:/data buylist
-# HTTPS で運用するときは末尾に -secure を付ける
-docker run -d -p 8080:8080 -v buylist-data:/data buylist -secure
-```
-master に push されてテストが通ると、GitHub Actions がイメージをビルドして GitHub Container Registry に置きます（タグは `latest` とコミットの SHA）。自分でビルドせずに使う場合は次のようにします。
-```sh
-docker run -d -p 8080:8080 -v buylist-data:/data ghcr.io/ponkotuy/buylist:latest
 ```
 
 - イメージは `distroless/static`（シェルなし）にバイナリ1つだけを置いた構成で、nonroot ユーザ（uid 65532）で動きます
