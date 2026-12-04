@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>{{if .Signup}}新規登録{{else}}ログイン{{end}} - 買い物リスト</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;display:flex;justify-content:center;padding-top:15vh;background:#f5f5f5;color:#222}
+form{background:#fff;padding:24px;border-radius:8px;box-shadow:0 1px 4px #0002;width:min(320px,90vw);display:flex;flex-direction:column;gap:12px}
+h1{font-size:1.3em;margin:0}
+input,button{font-size:1em;padding:10px;border:1px solid #ccc;border-radius:6px}
+button{background:#2b7a4b;color:#fff;border:0;cursor:pointer}
+.err{color:#c00;margin:0}
+a{color:#2b7a4b;text-align:center}
+</style>
+</head>
+<body>
+<form method="post" action="{{if .Signup}}/signup{{else}}/login{{end}}">
+<h1>{{if .Signup}}新規登録{{else}}ログイン{{end}}</h1>
+{{with .Error}}<p class="err">{{.}}</p>{{end}}
+<input name="name" placeholder="ユーザ名" value="{{.Name}}" autocomplete="username" required autofocus>
+<input name="password" type="password" placeholder="パスワード{{if .Signup}}（8文字以上）{{end}}" autocomplete="{{if .Signup}}new-password{{else}}current-password{{end}}" required{{if .Signup}} minlength="8"{{end}}>
+<button>{{if .Signup}}登録{{else}}ログイン{{end}}</button>
+{{if .Signup}}<a href="/login">ログインはこちら</a>{{else}}<a href="/signup">新規登録はこちら</a>{{end}}
+</form>
+</body>
+</html>

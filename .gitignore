@@ -1,0 +1,4 @@
+/buylist
+*.db
+*.db-shm
+*.db-wal
