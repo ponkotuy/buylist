@@ -72,6 +72,13 @@ docker compose up -d
   ```
 - コンテナはルートファイルシステムを読み取り専用にし、capability をすべて外して動かします
 
+OS の起動時に自動で立ち上げるには、`buylist.service` を systemd に登録します。`WorkingDirectory` は `docker-compose.yml` を置いたディレクトリ（既定は `/opt/buylist`）に合わせて書き換えてください。
+```sh
+sudo cp buylist.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now buylist
+```
+
 自分でビルドして動かす場合は次のようにします。
 ```sh
 docker build -t buylist .
