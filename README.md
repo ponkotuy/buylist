@@ -28,7 +28,8 @@
 
 ## 起動方法
 
-Go 1.25 以降が必要です（`http.CrossOriginProtection` を使っています）。cgo は不要です。
+Go 1.26 以降が必要です（依存ライブラリの要件）。cgo は不要です。
+開発に使う Go のバージョンは `mise.toml` で 1.27.4 に固定しています。[mise](https://mise.jdx.dev/) を使う場合は、最初に一度 `mise install` を実行してください。
 
 ```sh
 # そのまま起動する
