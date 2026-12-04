@@ -59,7 +59,17 @@ docker compose pull
 docker compose up -d
 ```
 - 新しいイメージに更新するときも、同じ2つのコマンドを実行します
-- HTTPS のリバースプロキシの裏で動かすときは、`docker-compose.yml` の `command: ["-secure"]` のコメントを外してください
+- 設定は `docker-compose.yml` と同じディレクトリの `.env` で変えられます
+
+  | 変数 | 既定値 | 説明 |
+  |---|---|---|
+  | `PORT` | `8080` | ホスト側で公開するポート番号 |
+  | `COOKIE_SECURE` | `false` | `true` で Cookie に `Secure` 属性を付ける。HTTPS のリバースプロキシの裏で動かすときに指定する |
+
+  ```
+  PORT=3000
+  COOKIE_SECURE=true
+  ```
 - コンテナはルートファイルシステムを読み取り専用にし、capability をすべて外して動かします
 
 自分でビルドして動かす場合は次のようにします。

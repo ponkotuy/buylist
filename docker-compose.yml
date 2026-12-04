@@ -2,12 +2,13 @@ services:
   buylist:
     image: ghcr.io/ponkotuy/buylist:latest
     restart: unless-stopped
+    # 設定は同じディレクトリの .env で変えられる（例: PORT=3000, COOKIE_SECURE=true）
     ports:
-      - "8080:8080"
+      - "${PORT:-8080}:8080"
     volumes:
       - data:/data
-    # HTTPS のリバースプロキシの裏で動かすときは、Cookie に Secure を付ける
-    # command: ["-secure"]
+    # HTTPS のリバースプロキシの裏で動かすときは COOKIE_SECURE=true にして、Cookie に Secure を付ける
+    command: ["-secure=${COOKIE_SECURE:-false}"]
     # 書き込みは /data（SQLite）と /tmp だけにして、権限も最小にする
     read_only: true
     tmpfs:
