@@ -71,6 +71,13 @@ DB をバックアップするには、`docker-compose.yml` を置いたディ�
 ./backup.sh
 ```
 
+1日1回自動でバックアップするには、`buylist-backup.service` と `buylist-backup.timer` を systemd に登録します。`WorkingDirectory` と `ExecStart` のパスは `buylist.service` と同じく実際の配置に合わせて書き換えてください。古いバックアップは自動では消えないので、必要に応じて整理してください。
+```sh
+sudo cp buylist-backup.service buylist-backup.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now buylist-backup.timer
+```
+
 ### テスト
 ```sh
 go test ./...

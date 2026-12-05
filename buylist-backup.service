@@ -1,0 +1,11 @@
+# buylist の DB を backup.sh でバックアップする systemd ユニット（buylist-backup.timer から起動される）
+# WorkingDirectory は docker-compose.yml（と backup.sh）を置いたディレクトリに合わせて書き換える
+[Unit]
+Description=buylist DB backup
+Requires=docker.service
+After=docker.service buylist.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/buylist
+ExecStart=/opt/buylist/backup.sh

@@ -1,0 +1,12 @@
+# buylist-backup.service を1日1回起動するタイマー
+[Unit]
+Description=Daily buylist DB backup
+
+[Timer]
+OnCalendar=daily
+# 停止していて実行時刻を逃したら、次の起動時に実行する
+Persistent=true
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target
