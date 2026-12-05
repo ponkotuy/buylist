@@ -35,6 +35,7 @@ go build -o buylist .
 | `-addr` | `:8080` | 待ち受けるアドレス |
 | `-db` | `buylist.db` | SQLite ファイルのパス（ファイルがなければ起動時に作る） |
 | `-secure` | `false` | Cookie に `Secure` 属性を付ける。HTTPS で運用するとき（リバースプロキシの裏で動かすときなど）に指定する |
+| `-backup` | `false` | サーバを起動せず、DB のスナップショットを標準出力に書き出して終了する。稼働中でも使える |
 
 ### Docker で起動する（本番運用）
 master に push されてテストが通ると、GitHub Actions がイメージをビルドして GitHub Container Registry に置きます（タグは `latest` とコミットの SHA）。
@@ -63,6 +64,11 @@ OS の起動時に自動で立ち上げるには、`buylist.service` を systemd
 sudo cp buylist.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now buylist
+```
+
+DB をバックアップするには、`docker-compose.yml` を置いたディレクトリで `backup.sh` を実行します。稼働中でも一貫したスナップショットを取り、zstd で圧縮して `./backups/buylist-YYYYmmdd-HHMMSS.db.zst` に保存します（引数で保存先を変えられます）。
+```sh
+./backup.sh
 ```
 
 ### テスト

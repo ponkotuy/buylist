@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -33,6 +34,7 @@ func main() {
 	addr := flag.String("addr", ":8080", "listen address")
 	dbPath := flag.String("db", "buylist.db", "SQLite database path")
 	secure := flag.Bool("secure", false, "set Secure flag on cookies (use behind HTTPS)")
+	backup := flag.Bool("backup", false, "write a consistent snapshot of the database to stdout and exit")
 	flag.Parse()
 
 	db, err := openDB(*dbPath)
@@ -40,6 +42,13 @@ func main() {
 		log.Fatal(err)
 	}
 	defer db.Close()
+
+	if *backup {
+		if err := db.backup(os.Stdout); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 
 	go func() {
 		for {

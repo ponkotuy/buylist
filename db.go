@@ -2,6 +2,9 @@ package main
 
 import (
 	"database/sql"
+	"io"
+	"os"
+	"path/filepath"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -47,6 +50,27 @@ func openDB(path string) (*DB, error) {
 		return nil, err
 	}
 	return &DB{db}, nil
+}
+
+// backup は稼働中でも一貫した DB のスナップショットを w に書き出す。
+// VACUUM INTO で一時ファイルに書き出してから、それを w にコピーする。
+func (db *DB) backup(w io.Writer) error {
+	dir, err := os.MkdirTemp("", "buylist-backup")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	path := filepath.Join(dir, "backup.db")
+	if _, err := db.Exec(`VACUUM INTO ?`, path); err != nil {
+		return err
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	_, err = io.Copy(w, f)
+	return err
 }
 
 func (db *DB) createUser(name, hash string) (int64, error) {
