@@ -5,18 +5,27 @@
 ## 起動方法
 
 Go 1.26 以降が必要です（依存ライブラリの要件）。cgo は不要です。
-開発に使う Go のバージョンは `mise.toml` で 1.27.4 に固定しています。[mise](https://mise.jdx.dev/) を使う場合は、最初に一度 `mise install` を実行してください。
+
+### 開発環境で動かす
+開発に使う Go のバージョンは `mise.toml` で 1.27.4 に固定しています。[mise](https://mise.jdx.dev/) を入れた状態で、リポジトリのディレクトリで次を実行します。
 
 ```sh
-# そのまま起動する
-go run .
+# mise.toml に書かれた Go を入れる（最初の一度だけ）
+mise install
 
-# ビルドしてから起動する
+# 起動する（依存ライブラリは初回に自動で取得される）
+go run .
+```
+
+シェルで mise を有効化（`mise activate`）していない場合は、`mise exec -- go run .` で起動できます。
+
+起動したら http://localhost:8080/ を開き、「New here? Sign up」からアカウントを作ります。データはカレントディレクトリの `buylist.db` に保存されます。
+
+### ビルドしてから起動する
+```sh
 go build -o buylist .
 ./buylist -addr :8080 -db buylist.db
 ```
-
-起動したら http://localhost:8080/ を開き、「New here? Sign up」からアカウントを作ります。
 
 ### オプション
 | フラグ | デフォルト | 説明 |
