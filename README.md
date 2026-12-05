@@ -1,5 +1,7 @@
 # buylist
 
+[![ci](https://github.com/ponkotuy/buylist/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/ponkotuy/buylist/actions/workflows/ci.yml?query=branch%3Amaster)
+
 ユーザごとに管理する、シンプルな買い物リストの Web アプリです。
 
 ## 起動方法
