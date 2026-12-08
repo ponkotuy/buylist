@@ -25,9 +25,9 @@ h2{font-size:1em;margin:4px 4px 8px}
 ul{list-style:none;margin:0;padding:0;display:grid;align-content:start;gap:6px}
 .need ul{grid-template-columns:1fr 1fr}
 ul:empty::before{content:"Drag items here";color:#aaa;display:block;padding:8px;grid-column:1/-1}
-li{display:flex;align-items:center;gap:8px;padding:10px 8px;background:#fafafa;border:1px solid #ddd;border-radius:6px;user-select:none;-webkit-user-select:none;cursor:grab;overflow-wrap:anywhere;min-width:0}
+li{display:flex;align-items:center;gap:8px;padding:10px 8px;background:#fafafa;border:1px solid #ddd;border-radius:6px;user-select:none;-webkit-user-select:none;cursor:grab;overflow-wrap:anywhere;min-width:0;-webkit-touch-callout:none}
 .need li{background:#fff4ec;border-color:#f3c9a8}
-.h{touch-action:none;color:#999;padding:4px 6px;margin:-4px 0 -4px -4px;font-size:1.2em;line-height:1}
+.h{color:#999;padding:4px 6px;margin:-4px 0 -4px -4px;font-size:1.2em;line-height:1}
 li.dragging{opacity:.3}
 .ghost{position:fixed;pointer-events:none;z-index:10;box-shadow:0 4px 12px #0004;margin:0;cursor:grabbing}
 #trash{min-height:5em;align-items:center;justify-content:center;background:#eee;border:2px dashed #bbb;font-size:1.1em;color:#777;box-shadow:none}
@@ -61,8 +61,10 @@ li{background:#2e2e2e;border-color:#444}
 <section id="trash" data-zone="trash">🗑 Trash</section>
 </main>
 <script>
-// Pointer Events によるドラッグ＆ドロップ。マウスはアイテムのどこからでも、
-// タッチはハンドル（≡）からだけドラッグを開始する（それ以外はスクロールに使う）。
+// Pointer Events によるドラッグ＆ドロップ。マウスはアイテムのどこからでもすぐに、
+// タッチはアイテムのどこでも長押し（LONG_PRESS ミリ秒）でドラッグを開始する。
+// 長押しの前に指が動いたらスクロールとして扱い、ドラッグはしない。
+const LONG_PRESS = 300;
 function api(method, id, body) {
   fetch('/items/' + id, {method, body, headers: body ? {'Content-Type': 'application/x-www-form-urlencoded'} : {}})
     .then(r => { if (!r.ok) throw r.status; })
@@ -72,35 +74,46 @@ let d = null;
 document.addEventListener('pointerdown', e => {
   const li = e.target.closest('li[data-id]');
   if (!li || e.button > 0) return;
-  if (e.pointerType !== 'mouse' && !e.target.closest('.h')) return;
   const r = li.getBoundingClientRect();
-  d = {li, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, ghost: null, zone: null};
-  li.setPointerCapture(e.pointerId);
+  const cur = d = {li, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, ghost: null, zone: null, timer: 0};
+  if (e.pointerType === 'mouse') li.setPointerCapture(e.pointerId);
+  else cur.timer = setTimeout(() => { if (d === cur) { start(); move(cur.cx, cur.cy); } }, LONG_PRESS);
 });
 document.addEventListener('pointermove', e => {
   if (!d) return;
+  d.cx = e.clientX;
+  d.cy = e.clientY;
   if (!d.ghost) {
-    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return;
-    d.ghost = d.li.cloneNode(true);
-    d.ghost.className = 'ghost';
-    d.ghost.style.width = d.w + 'px';
-    document.body.append(d.ghost);
-    d.li.classList.add('dragging');
+    const dist = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+    if (d.timer) { if (dist > 10) end(false); return; } // 長押し前に動いた: スクロールに任せる
+    if (dist < 5) return;
+    start();
   }
-  d.ghost.style.left = e.clientX - d.dx + 'px';
-  d.ghost.style.top = e.clientY - d.dy + 'px';
-  const el = document.elementFromPoint(e.clientX, e.clientY);
+  move(e.clientX, e.clientY);
+});
+function start() {
+  d.ghost = d.li.cloneNode(true);
+  d.ghost.className = 'ghost';
+  d.ghost.style.width = d.w + 'px';
+  document.body.append(d.ghost);
+  d.li.classList.add('dragging');
+}
+function move(x, y) {
+  d.ghost.style.left = x - d.dx + 'px';
+  d.ghost.style.top = y - d.dy + 'px';
+  const el = document.elementFromPoint(x, y);
   const zone = el && el.closest('[data-zone]');
   if (zone !== d.zone) {
     if (d.zone) d.zone.classList.remove('over');
     if (zone) zone.classList.add('over');
     d.zone = zone;
   }
-});
+}
 function end(drop) {
   if (!d) return;
-  const {li, ghost, zone} = d;
+  const {li, ghost, zone, timer} = d;
   d = null;
+  clearTimeout(timer);
   if (!ghost) return;
   ghost.remove();
   li.classList.remove('dragging');
@@ -117,6 +130,10 @@ function end(drop) {
 }
 document.addEventListener('pointerup', () => end(true));
 document.addEventListener('pointercancel', () => end(false));
+// ドラッグ中はタッチによるスクロールと長押しメニューを止める。
+// document のタッチリスナーは既定で passive なので、preventDefault できるよう明示する。
+document.addEventListener('touchmove', e => { if (d && d.ghost) e.preventDefault(); }, {passive: false});
+document.addEventListener('contextmenu', e => { if (d && d.ghost) e.preventDefault(); });
 </script>
 </body>
 </html>
